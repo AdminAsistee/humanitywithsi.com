@@ -267,3 +267,20 @@ for (const select of all("#reflect select"))
   };
 
 }
+for(const block of document.querySelectorAll('[data-note]')){
+ const find=s=>block.querySelector(s), text=find('textarea'), topic=find('select'), status=find('[role=status]'), box=find('div'),preview=find('pre'),mail=box.querySelector('a'),base=mail.getAttribute('href')
+ const reset=()=>{box.hidden=true;preview.textContent='';mail.setAttribute('href',base);status.textContent=''}
+ text.oninput=topic.onchange=reset
+ find('[data-erase]').onclick=()=>{reset();text.value='';topic.selectedIndex=0;text.focus()}
+ find('[data-make]').onclick=()=>{
+  reset()
+  if(!text.value.trim()){status.textContent='Write a short note first.';text.focus();return}
+  const subject='Humanity With SI / '+block.dataset.note+' / '+topic.value
+  const body=text.value.trim()
+  preview.textContent=subject+'\n\n'+body
+  mail.setAttribute('href',base+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.toWellFormed()))
+  box.hidden=false
+  status.textContent='Review your draft below. Nothing has been sent.'
+ }
+ find('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(preview.textContent);status.textContent='Draft copied. Nothing has been sent.'}catch{status.textContent='Select the text above and copy it manually.'}}
+}
