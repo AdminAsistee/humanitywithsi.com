@@ -958,3 +958,8 @@ a[href^="tel:"] { white-space: nowrap; }
 html.still { scroll-behavior: auto; }
 .still *, .still *::after, .still *::before { animation: none !important; transition: none !important; }
 .still :is(.cards a, .marks img, #links a, #checks label):hover { transform: none; }
+#workplace aside { background: #e9e2d5; padding: clamp(22px,3vw,44px); border-radius: 12px; }
+#workplace blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid var(--bronze); font: italic clamp(22px,2vw,30px)/1.35 var(--serif); }
+#workplace .dark { color: #fff; text-decoration: none; font-size: 16px; }
+#workplace .dark:hover { color: #fff; background: #30373d; }
+#original > summary { margin: 0 7vw; padding: 12px 0; color: var(--gold); }
