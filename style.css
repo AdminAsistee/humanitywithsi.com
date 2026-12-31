@@ -1011,3 +1011,7 @@ html.still { scroll-behavior: auto; }
 .orbit-note #motion[hidden]{display:none}
 @media(max-width:850px){.orbit{aspect-ratio:auto;padding:60px 0}.orbit h1{font-size:14cqw;margin-bottom:6cqw}.companies{grid-template-columns:repeat(2,1fr);gap:2cqw}.companies a{font-size:3.35cqw;gap:2cqw;padding:2.6cqw 1.8cqw;border-radius:2cqw}.companies img{width:7cqw;height:7cqw}}
 .orbit h1 a{font:inherit!important;letter-spacing:inherit!important}.orbit h1{font-size:7.1cqw!important}@media(max-width:850px){.orbit h1{font-size:14cqw!important}}
+.orbit h1{margin-bottom:.55cqw}
+.orbit .credo{font:italic 2.65cqw/1.2 Georgia;color:#ffe0a2;text-shadow:0 1px 6px #000;margin-bottom:1.8cqw}
+.orbit .companies{transform:translateY(-.35cqw)}
+@media(max-width:850px){.orbit .credo{font-size:5.2cqw;margin:2cqw auto 6cqw}}
