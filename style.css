@@ -893,7 +893,7 @@ html { scroll-behavior: smooth; }
 @keyframes deal { from { clip-path: inset(0 50%); } to { clip-path: inset(-60px); } }
 /* 5 message + reflect */
 #compass + #message .split { align-items: start; }
-#compass + #message .reading::before { content: ""; aspect-ratio: 1; width: min(100%, 300px); margin: 0 auto; background: url(obj-door.webp) center/contain no-repeat; filter: drop-shadow(0 22px 22px #7a541066); }
+#compass + #message .reading::before { content: ""; aspect-ratio: 1; width: min(100%, 300px); margin: 0 auto; background: url(obj-hour.webp) center/contain no-repeat; filter: drop-shadow(0 22px 22px #7a541066); }
 #reflect > a { display: inline-block; margin-bottom: 26px; }
 #reflect .split { align-items: stretch; }
 #answer { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(24px, 3vw, 48px); border-radius: 18px; background: radial-gradient(90% 70% at 50% 40%, #15203a, #0a0e18 80%); }
