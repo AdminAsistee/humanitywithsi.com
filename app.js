@@ -284,3 +284,32 @@ for(const block of document.querySelectorAll('[data-note]')){
  }
  find('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(preview.textContent);status.textContent='Draft copied. Nothing has been sent.'}catch{status.textContent='Select the text above and copy it manually.'}}
 }
+
+// Keep the three contact choices together, away from private reflection inputs.
+{
+  const footer = document.querySelector('footer')
+  if (footer && !document.getElementById('write-to-devin')) {
+    const contact = document.createElement('section')
+    contact.id = 'write-to-devin'
+    contact.setAttribute('aria-labelledby', 'contact-heading')
+    const links = document.createElement('div')
+    links.className = 'row-links'
+    const heading = document.createElement('span')
+    heading.id = 'contact-heading'
+    heading.className = 'hs-kicker'
+    heading.textContent = 'Email Devin'
+    links.append(heading)
+    for (const [label, subject] of [
+      ['Ask a question', 'A question for Humanity With SI'],
+      ['Suggest a podcast guest', 'Humanity With SI guest suggestion'],
+      ['Discuss a work challenge', 'A decision our team is facing']
+    ]) {
+      const link = document.createElement('a')
+      link.textContent = label
+      link.href = 'mailto:devin@asistee.com?subject=' + encodeURIComponent(subject)
+      links.append(link)
+    }
+    contact.append(links)
+    footer.before(contact)
+  }
+}
