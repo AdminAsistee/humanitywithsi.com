@@ -563,6 +563,11 @@ void main(){
     globe = $("#globe");
   if (figure) quiet(compass($("canvas", figure), figure));
   // The same circle as the painted horizon in earth.webp (1536 by 1024).
+  const orbit = $(".orbit canvas");
+  if (orbit) quiet(earth(orbit, {
+    view: (w,h) => [w*.5,h*.87,Math.min(w*.6,h*.79)],
+    tilt: .42, halo: 1, speed: -.09, start: 2.6
+  }));
   if (sky)
     quiet(
       earth($("canvas", sky), {
