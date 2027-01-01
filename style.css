@@ -1015,3 +1015,22 @@ html.still { scroll-behavior: auto; }
 .orbit .credo{font:italic 2.65cqw/1.2 Georgia;color:#ffe0a2;text-shadow:0 1px 6px #000;margin-bottom:1.8cqw}
 .orbit .companies{transform:translateY(-.35cqw)}
 @media(max-width:850px){.orbit .credo{font-size:5.2cqw;margin:2cqw auto 6cqw}}
+
+/* Devin's line, between the Human Compass and the first message */
+#belief { text-align: center; padding-top: clamp(24px, 4vw, 56px); }
+#belief figure { margin: 0 auto 36px; max-width: 980px; }
+#belief blockquote { margin: 0; }
+#belief blockquote p { margin: 0; max-width: none; font: 400 clamp(29px, 3.9vw, 58px)/1.18 var(--serif); letter-spacing: -0.01em; color: #fffaf0; text-wrap: balance; }
+#belief figcaption { margin-top: 22px; font: 17px/1.4 var(--caps); letter-spacing: 0.06em; color: var(--gold); }
+#belief > p { margin: 0 auto 8px; max-width: 52ch; font: clamp(20px, 1.7vw, 26px)/1.4 var(--serif); color: #ece7dc; text-wrap: balance; }
+#belief > .today { color: var(--gold); }
+
+/* Episode 1 letter: Pause, Perspective, Purpose */
+.letter h3 { margin-bottom: 20px; text-wrap: balance; }
+.letter strong { display: block; margin-bottom: 2px; font: 400 16px/1.5 var(--caps); letter-spacing: 0.06em; color: var(--gold); }
+.letter blockquote { margin: 22px 0; padding: 0; }
+.letter blockquote p { margin: 0; font-size: clamp(23px, 1.8vw, 30px); line-height: 1.3; font-style: italic; color: #fffaf0; text-wrap: balance; }
+.letter cite { display: block; margin-top: 6px; font: 15px/1.5 system-ui, sans-serif; color: #c4c6cb; }
+.letter ul { margin: 0 0 18px; padding-left: 1.1em; max-width: 56ch; font: clamp(19px, 1.35vw, 22px)/1.45 var(--serif); color: #ece7dc; }
+.letter li { margin-bottom: 8px; }
+.letter li::marker { color: var(--gold); }
