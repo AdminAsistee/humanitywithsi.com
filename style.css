@@ -1045,3 +1045,8 @@ html.still { scroll-behavior: auto; }
 .letter ul { margin: 0 0 18px; padding-left: 1.1em; max-width: 56ch; font: clamp(19px, 1.35vw, 22px)/1.45 var(--serif); color: #ece7dc; }
 .letter li { margin-bottom: 8px; }
 .letter li::marker { color: var(--gold); }
+/* One line that leads from the section before into this one. */
+.bridge { margin: 0 0 14px; max-width: none; font: italic clamp(20px, 1.7vw, 26px)/1.4 var(--serif); color: #ece7dc; }
+.ivory .bridge { color: #5b4a22; }
+#episode > .bridge { grid-column: 1 / -1; text-align: center; margin-bottom: -2.5vw; }
+#belief > .bridge { margin: 0 auto 26px; max-width: none; font-style: italic; }
