@@ -285,8 +285,9 @@ for(const block of document.querySelectorAll('[data-note]')){
  find('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(preview.textContent);status.textContent='Draft copied. Nothing has been sent.'}catch{status.textContent='Select the text above and copy it manually.'}}
 }
 
-// Keep the three contact choices together, away from private reflection inputs.
-{
+// Keep the three contact choices together, away from private reflection inputs
+// and off the pages people reach when they are worried (same list as layout.cjs).
+if (!/\/(help|work|workday|voices)(\.html)?$/.test(location.pathname)) {
   const footer = document.querySelector('footer')
   if (footer && !document.getElementById('write-to-devin')) {
     const contact = document.createElement('section')
