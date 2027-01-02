@@ -318,3 +318,21 @@ for (const block of document.querySelectorAll("[data-note]")) {
     }
   };
 }
+
+// Fetch artwork below the opening screen as visitors approach it.
+(() => {
+  const reveal = el => {
+    el.classList.add('nearby');
+    if (el.dataset.poster && el.paused && !el.currentTime) el.poster = el.dataset.poster;
+  };
+  const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      reveal(entry.target);
+      observer.unobserve(entry.target);
+    }
+  }, {rootMargin:'550px'});
+  document.querySelectorAll('video[data-poster], #features, #message').forEach(el => {
+    if (observer) observer.observe(el);
+    else reveal(el);
+  });
+})();

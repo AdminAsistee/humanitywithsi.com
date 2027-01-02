@@ -629,5 +629,7 @@ void main(){
         { rootMargin: "600px" },
       ).observe(globe);
   }
-  setMotion(moving);
+  if (moving && document.readyState !== "complete") {
+    addEventListener("load", () => setMotion(moving), {once: true});
+  } else setMotion(moving);
 })();
