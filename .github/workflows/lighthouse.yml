@@ -1,0 +1,92 @@
+name: Lighthouse CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse / ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, mobile]
+    env:
+      AUDIT_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Serve the proposed files or wait for this Pages release
+        id: site
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            python3 -m http.server 8765 --bind 127.0.0.1 >"$RUNNER_TEMP/http.log" 2>&1 &
+            echo "base=http://127.0.0.1:8765" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base=https://humanitywithsi.com
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          for attempt in {1..36}; do
+            ready=1
+            for file in index.html guide.html portal/index.html app.js living.js style.css portal/studio.css portal/studio.js; do
+              if ! curl --fail --silent --show-error --max-time 12 "$base/$file?release=$GITHUB_SHA" | cmp -s - "$file"; then
+                ready=0
+                break
+              fi
+            done
+            if [[ $ready == 1 ]]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::Pages did not serve the expected files"
+          exit 1
+      - name: Run three audits per page
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            ${{ steps.site.outputs.base }}/
+            ${{ steps.site.outputs.base }}/guide.html
+            ${{ steps.site.outputs.base }}/portal/
+          configPath: ./lighthouserc.js
+          runs: 3
+          artifactName: lighthouse-${{ matrix.profile }}-${{ github.run_attempt }}
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+      - name: Check report coverage and summarize medians
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, statistics, urllib.parse
+          paths = {p: [] for p in ('/', '/guide.html', '/portal/')}
+          for name in glob.glob('.lighthouseci/lhr-*.json'):
+              with open(name) as f:
+                  r = json.load(f)
+              assert not r.get('runtimeError'), r.get('runtimeError')
+              path = urllib.parse.urlsplit(r['finalDisplayedUrl'] if 'finalDisplayedUrl' in r else r['finalUrl']).path
+              assert r['configSettings']['formFactor'] == os.environ['AUDIT_PROFILE']
+              assert r['audits']['http-status-code']['score'] == 1
+              paths[path].append([r['categories'][k]['score'] for k in ['performance','accessibility','best-practices','seo']] +
+                                 [r['audits'][k]['numericValue'] for k in ['largest-contentful-paint','cumulative-layout-shift','total-blocking-time','first-contentful-paint']])
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              print('### Three-run medians · ' + os.environ['AUDIT_PROFILE'] + '\n', file=f)
+              print('|Page|Perf|A11y|Best practices|SEO|LCP ms|CLS|TBT ms|FCP ms|', file=f)
+              print('|---|---|---|---|---|---|---|---|---|', file=f)
+              for path, rows in paths.items():
+                  assert len(rows) == 3, (path, len(rows))
+                  values = [round(statistics.median(v), 4) for v in zip(*rows)]
+                  print(path, values)
+                  print('|' + path + '|' + '|'.join(map(str,values)) + '|',file=f)
+          PY
