@@ -288,7 +288,7 @@ for(const block of document.querySelectorAll('[data-note]')){
 
 // Keep the three contact choices together, away from private reflection inputs
 // and off the pages people reach when they are worried (same list as layout.cjs).
-if (!/\/(help|work|workday|voices)(\.html)?$/.test(location.pathname)) {
+if (!/\/(help|work|needed|midnight|voices)(\.html)?$/.test(location.pathname)) {
   const footer = document.querySelector('footer')
   if (footer && !document.getElementById('write-to-devin')) {
     const contact = document.createElement('section')

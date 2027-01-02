@@ -1050,3 +1050,13 @@ html.still { scroll-behavior: auto; }
 /* A second way to stop the movement, beside the Earth */
 .turns { flex-wrap: wrap; justify-content: center; }
 .turns .motion { width: auto; min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 16px; }
+/* The verse under each story, outside the guided reading */
+.wisdom { margin-top: clamp(30px, 4vw, 56px); padding-top: clamp(22px, 2.4vw, 34px); border-top: 1px solid #8a5a1c59; }
+.wisdom blockquote, .paper blockquote { margin: 0; padding: 0; }
+.wisdom blockquote p, .paper blockquote p { margin: 0; max-width: 34ch; font: italic clamp(23px, 2vw, 32px)/1.3 var(--serif); text-wrap: balance; }
+.wisdom cite, .paper cite { display: block; margin-top: 8px; font: 15px/1.5 system-ui, sans-serif; }
+.wisdom > p { margin: 18px 0 0; max-width: 58ch; font: clamp(19px, 1.35vw, 22px)/1.5 var(--serif); }
+.paper blockquote { margin: 26px 0; }
+.three { list-style: none; margin: 0 0 20px; padding: 0; }
+.three li { margin-bottom: 12px; }
+.three strong { display: block; font: 400 16px/1.5 var(--caps); letter-spacing: 0.06em; }
