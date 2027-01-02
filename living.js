@@ -415,20 +415,20 @@ void main(){
   }
 
   /* ---------- Motion switch ---------- */
-  const toggle = $("#motion");
+  const toggles = [...document.querySelectorAll("#motion, .motion")];
   function setMotion(on) {
     moving = on;
     document.documentElement.classList.toggle("still", !on);
-    if (toggle) toggle.textContent = on ? "Pause motion" : "Play motion";
+    for (const t of toggles) t.textContent = on ? "Pause motion" : "Play motion";
     // The wave never overrides a visitor who asked for stillness.
     const hello = $("#wave");
     if (hello?.dataset.ready) hello.hidden = !on;
     last = performance.now();
     wake();
   }
-  if (toggle) {
-    toggle.hidden = false;
-    toggle.onclick = () => setMotion(!moving);
+  for (const t of toggles) {
+    t.hidden = false;
+    t.onclick = () => setMotion(!moving);
   }
   calm.addEventListener("change", () => setMotion(!calm.matches));
   setMotion(moving);

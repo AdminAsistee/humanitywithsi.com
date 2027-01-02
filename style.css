@@ -214,16 +214,6 @@ audio {
   background: #0b1322;
   color: white;
 }
-article button {
-  text-align: left;
-  font: clamp(22px, 2vw, 35px) / 1.35 var(--serif);
-  display: block;
-  padding: 10px 0;
-}
-article button.on,
-article button:hover {
-  color: var(--bronze);
-}
 #checks label,
 #links a {
   display: block;
@@ -705,7 +695,10 @@ header .pill,
 .paper > h2:first-child { margin-top: 0; }
 .paper { padding-top: clamp(32px, 4vw, 60px); }
 
-#words p, article button { font: clamp(24px, 2.1vw, 36px)/1.35 var(--serif); }
+#words p { font: clamp(24px, 2.1vw, 36px)/1.35 var(--serif); }
+#words p { position: relative; }
+#words p.on { color: var(--bronze); }
+#words p.on::before { content: ""; position: absolute; inset: 4px auto 4px -12px; width: 3px; background: var(--bronze); }
 nav { gap: clamp(14px, 2vw, 30px); }
 
 @media (max-width: 1180px) {
@@ -936,7 +929,7 @@ header .pill { order: 1; } #menu { order: 2; }
 #features:not(:has(details[open])) { align-items: stretch; }
 a[href^="tel:"] { white-space: nowrap; }
 @media (min-width: 681px) and (max-width: 900px) {
-  #links a { font-size: 20px; white-space: nowrap; }
+  #links a { font-size: 20px; }
   .marks h3 { font-size: 15px; letter-spacing: 0.04em; white-space: nowrap; }
 }
 @media (max-width: 1180px) { header .pill { margin-left: auto; } }
@@ -1050,3 +1043,10 @@ html.still { scroll-behavior: auto; }
 .ivory .bridge { color: #5b4a22; }
 #episode > .bridge { grid-column: 1 / -1; text-align: center; margin-bottom: -2.5vw; }
 #belief > .bridge { margin: 0 auto 26px; max-width: none; font-style: italic; }
+
+/* Find help stays easy to read and tap on a phone. Sizes follow the visitor's browser setting. */
+@media (max-width: 680px) { header > a.pill:last-child { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; font-size: .9375rem; } }
+@media (max-width: 340px) { header > a.pill:last-child { padding-inline: 8px; } header .brand img { display: none; } }
+/* A second way to stop the movement, beside the Earth */
+.turns { flex-wrap: wrap; justify-content: center; }
+.turns .motion { width: auto; min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 16px; }

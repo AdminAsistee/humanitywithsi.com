@@ -69,7 +69,7 @@ window.addEventListener("hashchange", openBrief);
 
 function mountReader() {
   const words = all("#words p");
-  const lines = words.map((p) => [Number(p.dataset.time), p.textContent]);
+  const lines = words.map((p) => Number(p.dataset.time));
   let timer,
     offset = 0,
     base = 0,
@@ -83,14 +83,18 @@ function mountReader() {
       ? "Continue reading"
       : "Start guided reading";
   }
+  // Bring the current line into view only when it is off the screen.
+  function follow(p) {
+    const r = p.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) p.scrollIntoView?.({ block: "center" });
+  }
   function tick() {
     offset = (performance.now() - base) / 1000;
-    all("#words button").forEach((b, i) =>
-      b.classList.toggle(
-        "on",
-        offset >= lines[i][0] && offset < (lines[i + 1]?.[0] || 60),
-      ),
-    );
+    words.forEach((p, i) => {
+      const on = offset >= lines[i] && offset < (lines[i + 1] || 60);
+      if (on && !p.classList.contains("on")) follow(p);
+      p.classList.toggle("on", on);
+    });
     if (offset >= 60) {
       offset = 0;
       pause();
@@ -113,10 +117,6 @@ function mountReader() {
     timer = setInterval(tick, 200);
     tick();
   }
-  $("#words").replaceChildren();
-  lines.forEach(
-    ([t, v]) => (el("button", v, $("#words")).onclick = () => play(t)),
-  );
   $("#read").onclick = () => (timer ? pause() : play(offset));
   $("#track").onchange = (e) => {
     pause();
@@ -206,18 +206,19 @@ if($('#reflect')){const concerns = [
 concerns.forEach(([t], i) => $("#concern").add(new Option(t, i)));
 const intro = $("#answer").innerHTML;
 $("#next").onclick = () => {
-  let [, title, action] = concerns[Number($("#concern").value) || 0],
+  const topic = $("#concern").value;
+  let [, title, action] = topic
+      ? concerns[Number(topic)]
+      : ["", "Thank you for stopping here.", "Write down one thing that is true today. Then do one kind thing for yourself or someone near you."],
     a = $("#answer");
   a.replaceChildren();
   let feeling = $("#feeling").value;
   if (feeling) el("p", "Today I feel " + feeling.toLowerCase() + ".", a);
   el("h3", title, a);
   el("p", action, a);
-  el(
-    "p",
-    "If this feels too heavy to carry alone, consider talking with someone you trust. Rest can be today’s step.",
-    a,
-  );
+  const care = el("p", "If this feels too heavy to carry alone, talk with someone you trust, or ", a);
+  el("a", "find human support", care).href = "help.html";
+  care.append(". Rest can be today’s step.");
   let b = el("button", "Set an intention ↓", a);
   b.onclick = () => {
     $("#daily").open = true;
