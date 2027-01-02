@@ -1,5 +1,7 @@
-@font-face{font-family:Garamond;src:url(../garamond.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Garamond;src:url(../garamond.woff2) format("woff2");font-display:optional}
 *{box-sizing:border-box}
+/* Reserve the reading area while the timer initializes. */
+@media (scripting:enabled){main{min-height:100vh}}
 body{margin:0 auto;width:min(1120px,90%);background:#080f19;color:#fff9ee;font:16px/1.5 system-ui;--gold:#edc68b;--edge:#334254;--serif:Garamond,Georgia,serif}
 a{color:var(--gold);text-underline-offset:4px}
 header,header a,footer,.intro,.head,.controls,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
