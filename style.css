@@ -1057,6 +1057,7 @@ html.still { scroll-behavior: auto; }
 .wisdom cite, .paper cite { display: block; margin-top: 8px; font: 15px/1.5 system-ui, sans-serif; }
 .wisdom > p { margin: 18px 0 0; max-width: 58ch; font: clamp(19px, 1.35vw, 22px)/1.5 var(--serif); }
 .paper blockquote { margin: 26px 0; }
+.paper em { color: inherit; }
 .three { list-style: none; margin: 0 0 20px; padding: 0; }
 .three li { margin-bottom: 12px; }
 .three strong { display: block; font: 400 16px/1.5 var(--caps); letter-spacing: 0.06em; }
