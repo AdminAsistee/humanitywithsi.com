@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Voice Studio · Rehearsal — Humanity With SI</title>
+<link rel="icon" href="../icon.png"><link rel="stylesheet" href="studio.css">
+<script src="studio.js" defer></script></head>
+<body>
+<header><a href="../index.html"><img src="../mark.webp" width="40" height="40" alt="">Humanity With SI</a><a href="../index.html#messages">All stories</a></header>
+<main>
+<div class="intro"><div><small>Creator portal</small><h1>Voice Studio</h1></div>
+<p>Practise reading aloud for one minute. The words change as you go. This page does not record or save your voice.</p></div>
+<noscript><p>Turn on JavaScript for the timer or <a href="../index.html#messages">read the stories at your own pace</a>.</p></noscript>
+<div id="studio" hidden>
+<section aria-label="Rehearsal">
+<div class="head"><div><small id="edition"></small><h2 id="title"></h2></div><img id="art" width="104" height="104" alt=""></div>
+<div class="paper"><div class="row"><span id="counter"></span><time id="clock"></time></div>
+<div id="line" aria-live="polite" aria-atomic="true"></div>
+<div id="next"></div></div>
+<label class="sr" for="position">Time in seconds</label><input type="range" id="position" min="0" max="60" step="0.1" value="0">
+<div class="controls"><button id="play" type="button">Start rehearsal</button><button id="reset" type="button">Restart</button>
+<a id="story" href="../hour.html">Read the story</a></div>
+</section>
+<nav aria-label="Choose a reading"><h2>One Quiet Minute</h2><div id="list"></div></nav>
+</div></main>
+<footer>Think deeper. Stay human.<a href="../privacy.html">Privacy</a></footer>
+</body></html>
