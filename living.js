@@ -4,7 +4,10 @@
 (() => {
   const $ = (s, root = document) => root.querySelector(s);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let moving = !calm.matches;
+  const network = navigator.connection;
+  const economical = network?.saveData === true || ["slow-2g", "2g"].includes(network?.effectiveType);
+  let moving = !calm.matches && !economical;
+  let initialized = false;
   const scenes = [];
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = (a, b, x) => {
@@ -34,6 +37,8 @@
   const picture = (src) =>
     new Promise((done, fail) => {
       const i = new Image();
+      // Prioritize readable content and the still artwork over optional motion.
+      i.fetchPriority = "low";
       i.onload = () => done(i);
       i.onerror = fail;
       i.src = src;
@@ -71,10 +76,14 @@
     if (busy) wake();
   }
   function wake() {
-    if (queued) return;
+    if (queued || document.hidden || !scenes.length) return;
     queued = true;
     requestAnimationFrame(frame);
   }
+  document.addEventListener("visibilitychange", () => {
+    last = performance.now();
+    if (!document.hidden) wake();
+  });
   function addScene(canvas, limit, draw) {
     const scene = { visible: false, dirty: true, draw };
     const fit = () => {
@@ -86,14 +95,19 @@
       scene.dirty = true;
       wake();
     };
-    new ResizeObserver(fit).observe(canvas);
-    new IntersectionObserver(([e]) => {
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(canvas);
+    const visibility = new IntersectionObserver(([e]) => {
       scene.visible = e.isIntersecting;
       scene.dirty = true;
       wake();
-    }).observe(canvas);
+    });
+    visibility.observe(canvas);
     canvas.addEventListener("webglcontextlost", () => {
-      scene.draw = () => {};
+      sizes.disconnect();
+      visibility.disconnect();
+      const index = scenes.indexOf(scene);
+      if (index >= 0) scenes.splice(index, 1);
       canvas.closest("[data-living]")?.classList.remove("alive");
       const turns = canvas.parentNode.querySelector(".turns");
       if (turns) turns.hidden = true;
@@ -315,6 +329,10 @@ void main(){
         chest: ease(400, 450, y) * (1 - ease(540, 620, y)) * (1 - ease(80, 110, away)),
       };
     });
+    // Reuse the scratch point and pivots across all 3,577 vertices and frames.
+    const point = [0, 0], neck = [680, 400];
+    const leftElbow = [498, 432], rightElbow = [862, 428];
+    const leftShoulder = [618, 432], rightShoulder = [742, 432];
     const spin = (p, c, a) => {
       const s = Math.sin(a),
         k = Math.cos(a),
@@ -356,12 +374,13 @@ void main(){
         Rf = -0.12 * reach - hello * (0.42 + Math.sin(greet * 9.5) * 0.36),
         nod = Math.sin(time * 0.6 + 1) * 0.045 + hello * 0.1;
       rest.forEach(([x, y], i) => {
-        const b = bones[i],
-          p = [x, y];
+        const b = bones[i], p = point;
+        p[0] = x;
+        p[1] = y;
         if (b.chest) p[0] = 680 + (x - 680) * (1 + 0.012 * breath * b.chest);
-        if (b.fore) spin(p, b.left ? [498, 432] : [862, 428], (b.left ? Lf : Rf) * b.fore);
-        if (b.arm) spin(p, b.left ? [618, 432] : [742, 432], (b.left ? L : R) * b.arm);
-        if (b.head) spin(p, [680, 400], nod * b.head);
+        if (b.fore) spin(p, b.left ? leftElbow : rightElbow, (b.left ? Lf : Rf) * b.fore);
+        if (b.arm) spin(p, b.left ? leftShoulder : rightShoulder, (b.left ? L : R) * b.arm);
+        if (b.head) spin(p, neck, nod * b.head);
         live[i * 2] = p[0] + sway * b.up;
         live[i * 2 + 1] = p[1] + lift * b.up;
       });
@@ -419,19 +438,19 @@ void main(){
   function setMotion(on) {
     moving = on;
     document.documentElement.classList.toggle("still", !on);
-    for (const t of toggles) t.textContent = on ? "Pause motion" : "Play motion";
+    for (const toggle of toggles) toggle.textContent = on ? "Pause motion" : "Play motion";
     // The wave never overrides a visitor who asked for stillness.
     const hello = $("#wave");
     if (hello?.dataset.ready) hello.hidden = !on;
+    if (on && !initialized) startScenes();
     last = performance.now();
     wake();
   }
-  for (const t of toggles) {
-    t.hidden = false;
-    t.onclick = () => setMotion(!moving);
+  for (const toggle of toggles) {
+    toggle.hidden = false;
+    toggle.onclick = () => setMotion(!moving);
   }
-  calm.addEventListener("change", () => setMotion(!calm.matches));
-  setMotion(moving);
+  calm.addEventListener("change", () => setMotion(!calm.matches && !economical));
 
   /* ---------- Hand it over, or keep it? ---------- */
   function game(root) {
@@ -557,48 +576,58 @@ void main(){
     }
 
   /* ---------- Start ---------- */
-  const quiet = (p) => p.catch((e) => console.warn("Still picture kept.", e));
-  const sky = $("#sky"),
-    figure = $("#figure"),
-    globe = $("#globe");
-  if (figure) quiet(compass($("canvas", figure), figure));
-  // The same circle as the painted horizon in earth.webp (1536 by 1024).
-  const orbit = $(".orbit canvas");
-  if (orbit) quiet(earth(orbit, {
-    view: (w,h) => [w*.5,h*.87,Math.min(w*.6,h*.79)],
-    tilt: .42, halo: 1, speed: -.09, start: 2.6
-  }));
-  if (sky)
-    quiet(
-      earth($("canvas", sky), {
-        view: (w) => [w * 0.4961, w * 1.3921, w * 1.1563],
-        tilt: -0.72,
-        halo: 0,
-        speed: -0.022,
-        start: 2.35,
-      }),
-    );
-  if (globe)
-    new IntersectionObserver(
-      ([e], o) => {
-        if (!e.isIntersecting) return;
-        o.disconnect();
-        quiet(
-          earth($("canvas", globe), {
-            view: (w, h) => [w * 0.5, h * 0.53, Math.min(w * 0.42, h * 0.345)],
-            tilt: 0.42,
-            halo: 1,
-            speed: -0.12,
-            start: 2.6,
-          }).then((spin) => {
-            if (!spin) return;
-            const box = $(".turns", globe);
-            box.hidden = false;
-            $(".west", box).onclick = () => spin(1);
-            $(".east", box).onclick = () => spin(-1);
-          }),
-        );
-      },
-      { rootMargin: "600px" },
-    ).observe(globe);
+  // A reduced-motion or data-saving visit starts with still artwork.
+  // An explicit Play action initializes the GPU resources only once.
+  function startScenes() {
+    initialized = true;
+    if (!window.ResizeObserver || !window.IntersectionObserver) {
+      for (const toggle of toggles) toggle.hidden = true;
+      return;
+    }
+    const quiet = (p) => p.catch((e) => console.warn("Still picture kept.", e));
+    const sky = $("#sky"),
+      figure = $("#figure"),
+      globe = $("#globe");
+    if (figure) quiet(compass($("canvas", figure), figure));
+    // The same circle as the painted horizon in earth.webp (1536 by 1024).
+    const orbit = $(".orbit canvas");
+    if (orbit) quiet(earth(orbit, {
+      view: (w,h) => [w*.5,h*.87,Math.min(w*.6,h*.79)],
+      tilt: .42, halo: 1, speed: -.09, start: 2.6
+    }));
+    if (sky)
+      quiet(
+        earth($("canvas", sky), {
+          view: (w) => [w * 0.4961, w * 1.3921, w * 1.1563],
+          tilt: -0.72,
+          halo: 0,
+          speed: -0.022,
+          start: 2.35,
+        }),
+      );
+    if (globe)
+      new IntersectionObserver(
+        ([e], o) => {
+          if (!e.isIntersecting) return;
+          o.disconnect();
+          quiet(
+            earth($("canvas", globe), {
+              view: (w, h) => [w * 0.5, h * 0.53, Math.min(w * 0.42, h * 0.345)],
+              tilt: 0.42,
+              halo: 1,
+              speed: -0.12,
+              start: 2.6,
+            }).then((spin) => {
+              if (!spin) return;
+              const box = $(".turns", globe);
+              box.hidden = false;
+              $(".west", box).onclick = () => spin(1);
+              $(".east", box).onclick = () => spin(-1);
+            }),
+          );
+        },
+        { rootMargin: "600px" },
+      ).observe(globe);
+  }
+  setMotion(moving);
 })();

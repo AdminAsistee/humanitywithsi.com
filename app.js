@@ -7,25 +7,28 @@ function el(tag, text, parent) {
   parent.append(e);
   return e;
 }
-$("#menu").onclick = () =>
-  $("#menu").setAttribute("aria-expanded", $("nav").classList.toggle("open"));
-$("nav").onclick = () => {
-  $("nav").classList.remove("open");
+$("#menu").onclick = () => {
+  const open = $("#primary-nav").classList.toggle("open");
+  $("#menu").setAttribute("aria-expanded", String(open));
+  if (open) $("#primary-nav a").focus();
+};
+$("#primary-nav").onclick = () => {
+  $("#primary-nav").classList.remove("open");
   $("#menu").setAttribute("aria-expanded", "false");
 };
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && $("nav").classList.contains("open")) {
-    $("nav").onclick();
+  if (e.key === "Escape" && $("#primary-nav").classList.contains("open")) {
+    $("#primary-nav").onclick();
     $("#menu").focus();
   }
 });
 function closeOutsideMenu(e) {
-  if ($("nav").classList.contains("open") && !e.target.closest("nav, #menu"))
-    $("nav").onclick();
+  if ($("#primary-nav").classList.contains("open") && !e.target.closest("#primary-nav, #menu"))
+    $("#primary-nav").onclick();
 }
 document.addEventListener("pointerdown", closeOutsideMenu);
 document.addEventListener("focusin", closeOutsideMenu);
-window.matchMedia?.("(max-width: 1180px)").addEventListener("change", () => $("nav").onclick());
+window.matchMedia?.("(max-width: 1180px)").addEventListener("change", () => $("#primary-nav").onclick());
 document.addEventListener("play", (e) => {
   if (e.target.matches("audio, video"))
     all("video, audio").forEach(m => { if (m !== e.target && !m.paused) m.pause(); });
@@ -134,10 +137,12 @@ function mountReader() {
     }
   };
   $("#share").onclick = async () => {
-    let url =
-      (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-        ? location.origin + location.pathname
-        : document.querySelector("link[rel=canonical]").href) +
+    if (!["https:", "http:"].includes(location.protocol)) {
+      $("#status").textContent = "Open this reading on the website to copy a link.";
+      return;
+    }
+    // Keep the current host and path. Never copy query strings or local file paths.
+    const url = location.origin + location.pathname +
       (document.querySelector("#reflect") ? "#message" : "");
     try {
       await navigator.clipboard.writeText(url);
@@ -268,50 +273,48 @@ for (const select of all("#reflect select"))
   };
 
 }
-for(const block of document.querySelectorAll('[data-note]')){
- const find=s=>block.querySelector(s), text=find('textarea'), topic=find('select'), status=find('[role=status]'), box=find('div'),preview=find('pre'),mail=box.querySelector('a'),base=mail.getAttribute('href')
- const reset=()=>{box.hidden=true;preview.textContent='';mail.setAttribute('href',base);status.textContent=''}
- text.oninput=topic.onchange=reset
- find('[data-erase]').onclick=()=>{reset();text.value='';topic.selectedIndex=0;text.focus()}
- find('[data-make]').onclick=()=>{
-  reset()
-  if(!text.value.trim()){status.textContent='Write a short note first.';text.focus();return}
-  const subject='Humanity With SI / '+block.dataset.note+' / '+topic.value
-  const body=text.value.trim()
-  preview.textContent=subject+'\n\n'+body
-  mail.setAttribute('href',base+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.toWellFormed()))
-  box.hidden=false
-  status.textContent='Review your draft below. Nothing has been sent.'
- }
- find('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(preview.textContent);status.textContent='Draft copied. Nothing has been sent.'}catch{status.textContent='Select the text above and copy it manually.'}}
-}
+// Optional local preview. Only a deliberate action opens the mail client.
+for (const block of document.querySelectorAll("[data-note]")) {
+  const find = (selector) => block.querySelector(selector);
+  const text = find("textarea"), topic = find("select"), status = find("[role=status]");
+  const box = find("div"), preview = find("pre"), mail = box.querySelector("a");
+  const base = mail.getAttribute("href");
 
-// Keep the three contact choices together, away from private reflection inputs
-// and off the pages people reach when they are worried (same list as layout.cjs).
-if (!/\/(help|work|needed|midnight|voices)(\.html)?$/.test(location.pathname)) {
-  const footer = document.querySelector('footer')
-  if (footer && !document.getElementById('write-to-devin')) {
-    const contact = document.createElement('section')
-    contact.id = 'write-to-devin'
-    contact.setAttribute('aria-labelledby', 'contact-heading')
-    const links = document.createElement('div')
-    links.className = 'row-links'
-    const heading = document.createElement('span')
-    heading.id = 'contact-heading'
-    heading.className = 'hs-kicker'
-    heading.textContent = 'Email Devin'
-    links.append(heading)
-    for (const [label, subject] of [
-      ['Ask a question', 'A question for Humanity With SI'],
-      ['Suggest a podcast guest', 'Humanity With SI guest suggestion'],
-      ['Discuss a work challenge', 'A decision our team is facing']
-    ]) {
-      const link = document.createElement('a')
-      link.textContent = label
-      link.href = 'mailto:devin@asistee.com?subject=' + encodeURIComponent(subject)
-      links.append(link)
-    }
-    contact.append(links)
-    footer.before(contact)
+  function reset() {
+    box.hidden = true;
+    preview.textContent = "";
+    mail.setAttribute("href", base);
+    status.textContent = "";
   }
+  function erase() {
+    reset();
+    text.value = "";
+    topic.selectedIndex = 0;
+  }
+  text.oninput = topic.onchange = reset;
+  find("[data-erase]").onclick = () => { erase(); text.focus(); };
+  window.addEventListener("pagehide", erase);
+  find("[data-make]").onclick = () => {
+    reset();
+    const body = text.value.trim();
+    if (!body) {
+      status.textContent = "Write a short note first.";
+      text.focus();
+      return;
+    }
+    const subject = "Humanity With SI / " + block.dataset.note + " / " + topic.value;
+    preview.textContent = subject + "\n\n" + body;
+    mail.setAttribute("href", base + "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body.toWellFormed()));
+    box.hidden = false;
+    status.textContent = "Review your draft below. Nothing has been sent.";
+  };
+  find("[data-copy]").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(preview.textContent);
+      status.textContent = "Draft copied. Nothing has been sent.";
+    } catch {
+      status.textContent = "Select the text above and copy it manually.";
+    }
+  };
 }

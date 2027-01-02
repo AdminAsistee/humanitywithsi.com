@@ -695,10 +695,7 @@ header .pill,
 .paper > h2:first-child { margin-top: 0; }
 .paper { padding-top: clamp(32px, 4vw, 60px); }
 
-#words p { font: clamp(24px, 2.1vw, 36px)/1.35 var(--serif); }
-#words p { position: relative; }
-#words p.on { color: var(--bronze); }
-#words p.on::before { content: ""; position: absolute; inset: 4px auto 4px -12px; width: 3px; background: var(--bronze); }
+#words p { position: relative;  font: clamp(24px, 2.1vw, 36px)/1.35 var(--serif); }
 nav { gap: clamp(14px, 2vw, 30px); }
 
 @media (max-width: 1180px) {
@@ -742,11 +739,12 @@ html { scroll-behavior: smooth; }
 #figure canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
 #figure.alive img { opacity: 0; }
 .welcome { max-width: 40ch; margin: 18px auto 0; font: clamp(22px, 2vw, 30px)/1.35 var(--serif); color: #fffaf0; text-wrap: balance; text-shadow: 0 1px 16px #05070c, 0 0 4px #05070c; }
-.poster-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; margin: 22px 0 34px; }
+/* Reserve room for the motion control before the script makes it visible. */
+.poster-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; margin: 22px 0 76px; }
 .poster-links > * { min-height: 46px; display: inline-flex; align-items: center; }
 .poster-links .plain { padding: 0 8px; text-decoration: underline; text-underline-offset: 5px; text-shadow: 0 0 8px #05070c; }
 .poster-links [hidden] { display: none; }
-#motion { position: absolute; right: 18px; bottom: 14px; min-height: 40px; padding: 0 14px; border-radius: 20px; background: #05070ccc; border: 1px solid #ffffff4d; font-size: 13px; }
+#motion { position: absolute; right: 18px; bottom: 14px; min-height: 44px; padding: 0 14px; border-radius: 20px; background: #05070ccc; border: 1px solid #ffffff4d; font-size: 13px; }
 #motion[hidden] { display: none; }
 
 #meet { position: relative; overflow: hidden; display: flex; align-items: center; min-height: clamp(560px, 46vw, 860px); background: #0b0d10 url(studio.webp) center/cover; border-top: 1px solid #e6bd6e59; }
@@ -832,7 +830,6 @@ html { scroll-behavior: smooth; }
   .hero { padding: 24px 5vw 0; min-height: 0; }
   .hero h1 { width: 112%; }
   #sky { background-image: url(earth-small.webp); }
-  .poster-links { margin-bottom: 74px; }
   #meet { display: block; min-height: 0; padding: 78vw 6vw 40px; background: #0b0d10 url(studio.webp) 88% top/auto 82vw no-repeat; }
   #meet::before { background: linear-gradient(#05070c 0, #05070c00 12vw), linear-gradient(#0b0d1000 58vw, #0b0d10 80vw); }
   #meet::after { display: none; }
@@ -857,7 +854,6 @@ html { scroll-behavior: smooth; }
 #film { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
 @media (max-width: 850px) { #film { grid-template-columns: minmax(0, 1fr); } }
 
-/* Append to the end of src/base.css. Also delete the old .still{...} background rule. */
 /* 1 test tiles */
 #checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; counter-reset: q; }
 #checks label { position: relative; display: flex; align-items: flex-end; min-height: 170px; padding: 22px 60px 22px 24px; border: 1px solid #7a541040; border-radius: 18px; background: #fffdf9; font: clamp(22px, 1.8vw, 28px)/1.18 var(--serif); cursor: pointer; counter-increment: q; transition: background 0.35s, color 0.35s, transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.35s; }
@@ -883,7 +879,7 @@ html { scroll-behavior: smooth; }
 #features details > :not(summary) { margin-inline: 20px; }
 /* 3 hero */
 @media (min-width: 681px) and (min-height: 860px) { .hero .welcome { margin-top: 62px; } }
-@media (max-width: 680px) { .hero .welcome { margin-top: 44px; } .poster-links { margin-bottom: 48px; } }
+@media (max-width: 680px) { .hero .welcome { margin-top: 44px; } }
 /* 4 game */
 #choose .count { position: relative; }
 #choose .count::before, #choose .count::after { content: ""; position: absolute; left: 50%; top: 30px; width: min(86vw, 430px); height: 300px; margin-left: calc(min(86vw, 430px) / -2); border: 1px solid #e6bd6e40; border-radius: 22px; background: #0b101c; transform: rotate(3.5deg); }
@@ -918,11 +914,16 @@ h2 { text-wrap: balance; } p { text-wrap: pretty; } #choose > p, .marks p { text
 @media (prefers-reduced-motion: reduce) { .end::before { animation: none; } #checks label, #links a, #links a::after, #features details, #features summary::before { transition: none; } #checks label:hover, #links a:hover, #links a:hover::after { transform: none; } }
 
 /* Repairs from the pre-launch review */
-header .pill { order: 1; } #menu { order: 2; }
+header .pill { order: 1; }
 #globe:not(.alive) { background: #05070c url(earth.webp) center/cover; }
 @media (max-width: 680px) { #globe:not(.alive) { background-image: url(earth-small.webp); } }
 @media (max-width: 850px) { #checks label { padding-top: 54px; } }
-@media (max-width: 340px) { header .pill { padding: 10px 7px; } .brand { font-size: 13px; } }
+@media (max-width: 360px) {
+  header { padding-inline: 3vw; }
+  header .pill { padding: 10px 7px; }
+  .brand { font-size: 13px; }
+  .marks, #checks, .cards { grid-template-columns: minmax(0, 1fr); }
+}
 @media (scripting: none) { #expand, #globe { display: none; } #more { display: block; } }
 @media (scripting: none) and (max-width: 1180px) { header { flex-wrap: wrap; } #menu { display: none; } nav { display: flex; flex-wrap: wrap; order: 3; width: 100%; } }
 @media print { *, *::before, *::after { animation: none !important; } }
@@ -930,9 +931,13 @@ header .pill { order: 1; } #menu { order: 2; }
 a[href^="tel:"] { white-space: nowrap; }
 @media (min-width: 681px) and (max-width: 900px) {
   #links a { font-size: 20px; }
-  .marks h3 { font-size: 15px; letter-spacing: 0.04em; white-space: nowrap; }
+  .marks h3 { font-size: 15px; letter-spacing: 0.04em; }
 }
-@media (max-width: 1180px) { header .pill { margin-left: auto; } }
+@media (max-width: 1180px) {
+  header { flex-wrap: wrap; }
+  #menu { margin-left: auto; }
+  header .pill { margin-left: 0; }
+}
 @media (max-width: 680px) { #globe { min-height: 144vw; } }
 .poster-links #wave[data-ready][hidden] { display: inline-flex; visibility: hidden; }
 @media print { #figure img { opacity: 1 !important; } #figure canvas { display: none; } }
@@ -962,6 +967,14 @@ a[href^="tel:"] { white-space: nowrap; }
 html.still { scroll-behavior: auto; }
 .still *, .still *::after, .still *::before { animation: none !important; transition: none !important; }
 .still :is(.cards a, .marks img, #links a, #checks label):hover { transform: none; }
+.still .cards a img, .still .marks > div:hover img,
+.still #links a:hover::after { transform: none; }
+.still #features details:hover summary::before { background-size: 300% auto; }
+@media (prefers-reduced-motion: reduce) {
+  #moving-line { animation: none; }
+  .cards a img, .cards a:hover img, .marks > div:hover img { transform: none; }
+  #features details:hover summary::before { background-size: 300% auto; }
+}
 #workplace .case-note { background: #e9e2d5; padding: clamp(22px,3vw,44px); border-radius: 12px; }
 #workplace blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid var(--bronze); font: italic clamp(22px,2vw,30px)/1.35 var(--serif); }
 #workplace .dark { color: #fff; text-decoration: none; font-size: 16px; }
@@ -1044,12 +1057,52 @@ html.still { scroll-behavior: auto; }
 #episode > .bridge { grid-column: 1 / -1; text-align: center; margin-bottom: -2.5vw; }
 #belief > .bridge { margin: 0 auto 26px; max-width: none; font-style: italic; }
 
+/* Keep keyboard navigation visible on both paper and night backgrounds. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid #ffcf70;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #071423;
+}
+:where(a, button, summary, input, textarea, select, [tabindex], [id]) {
+  scroll-margin-block: 1.25rem;
+}
+#choose :is(.task, .said, .split-line):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.policies a, #primary-nav a { display: inline-flex; align-items: center; min-height: 32px; }
+.marks, .cards, #links, #checks, .hs-panel, .hs-banner, .hs-reading { overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  .policies a, #primary-nav a, summary, button, header .pill, .brand { min-height: 44px; }
+  header .pill { align-content: center; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight !important; }
+}
+/* A guide section sits inside an already padded article. */
+.paper > section[tabindex] {
+  padding: clamp(1.25rem, 3vw, 2rem) 0;
+  border-top: 1px solid #c5bcab;
+}
+.paper > section[tabindex] h2 { margin-top: 0; }
+.paper #choices + ul { padding-inline-start: 1.2rem; }
+.paper #choices + ul a { display: inline-flex; align-items: center; min-height: 44px; }
+.paper :target:is(section, #choices, #voice) { outline: 2px solid var(--bronze); outline-offset: 6px; }
+#messages a[href="guide.html"] { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; font-size: inherit; }
+
+.banner-studio { --art: url("studio.webp"); }
+.banner-earth { --art: url("earth.webp"); }
+.film-links { display: flex; flex-wrap: wrap; gap: 12px; }
+
+#words p.on { color: var(--bronze); }
+#words p.on::before { content: ""; position: absolute; inset: 4px auto 4px -12px; width: 3px; background: var(--bronze); }
 /* Find help stays easy to read and tap on a phone. Sizes follow the visitor's browser setting. */
 @media (max-width: 680px) { header > a.pill:last-child { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; font-size: .9375rem; } }
 @media (max-width: 340px) { header > a.pill:last-child { padding-inline: 8px; } header .brand img { display: none; } }
 /* A second way to stop the movement, beside the Earth */
 .turns { flex-wrap: wrap; justify-content: center; }
 .turns .motion { width: auto; min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 16px; }
+
 /* The verse under each story, outside the guided reading */
 .wisdom { margin-top: clamp(30px, 4vw, 56px); padding-top: clamp(22px, 2.4vw, 34px); border-top: 1px solid #8a5a1c59; }
 .wisdom blockquote, .paper blockquote { margin: 0; padding: 0; }
@@ -1061,3 +1114,5 @@ html.still { scroll-behavior: auto; }
 .three { list-style: none; margin: 0 0 20px; padding: 0; }
 .three li { margin-bottom: 12px; }
 .three strong { display: block; font: 400 16px/1.5 var(--caps); letter-spacing: 0.06em; }
+
+[data-art=earth]{--art:url(earth.webp)}[data-art=studio]{--art:url(studio.webp)}.episode-actions,.reading-links{display:flex;gap:12px;flex-wrap:wrap}.reading-links{justify-content:center;gap:12px 28px}.reading-links a{color:inherit;text-underline-offset:5px;padding:12px 0}
